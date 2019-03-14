@@ -1,5 +1,3 @@
-# WASM Crate Architecture
-
 ## WASMVirtualMachine
 
 The core of the `rustpython_wasm` crate is the `WASMVirtualMachine` class. All
