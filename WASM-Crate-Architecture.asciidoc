@@ -1,6 +1,6 @@
-= WASM Crate Architecture
+# WASM Crate Architecture
 
-== WASMVirtualMachine
+## WASMVirtualMachine
 
 The core of the `rustpython_wasm` crate is the `WASMVirtualMachine` class. All
 it contains is a single `id` field:
@@ -22,9 +22,7 @@ name string and a JS object and injects that object as a module into the
 `stdlib_inits` on the VM.
 
 But where is the VM? All that `WASMVirtualMachine` stores is an id string. Well,
-what id corresponds to a key in a static footnote:[It's actually a thread_local
-variable, so that the borrow checker doesn't complain about VirtualMachine not
-being `Send + Sync` as is necessary for a `static`] `HashMap` `STORED_VMS`.
+what id corresponds to a key in a static^[1] `HashMap` `STORED_VMS`.
 
 ```rust
 static STORED_VMS: RefCell<HashMap<String, Rc<RefCell<StoredVirtualMachine>>>>
@@ -55,3 +53,9 @@ So, when we call one of the WASMVM (very catchy) methods from JS, it makes sure
 that there is a VM for that id (in case the VM had been deleted since the JS
 caller got the VM), gets that VM, manipulates its scope or its `VirtualMachine`,
 and returns. Fairly simple.
+
+---
+
+[1]: It's actually a thread_local variable, so that the borrow checker doesn't
+complain about VirtualMachine not being `Send + Sync` as is necessary for a
+`static`
