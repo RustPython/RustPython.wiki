@@ -22,7 +22,7 @@ name string and a JS object and injects that object as a module into the
 `stdlib_inits` on the VM.
 
 But where is the VM? All that `WASMVirtualMachine` stores is an id string. Well,
-hat id corresponds to a key in a static footnote:[It's actually a thread_local
+what id corresponds to a key in a static footnote:[It's actually a thread_local
 variable, so that the borrow checker doesn't complain about VirtualMachine not
 being `Send + Sync` as is necessary for a `static`] `HashMap` `STORED_VMS`.
 
