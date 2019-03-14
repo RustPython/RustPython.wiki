@@ -22,7 +22,7 @@ name string and a JS object and injects that object as a module into the
 `stdlib_inits` on the VM.
 
 But where is the VM? All that `WASMVirtualMachine` stores is an id string. Well,
-what id corresponds to a key in a static^[1] `HashMap` `STORED_VMS`.
+what id corresponds to a key in a static[1] `HashMap` `STORED_VMS`.
 
 ```rust
 static STORED_VMS: RefCell<HashMap<String, Rc<RefCell<StoredVirtualMachine>>>>
