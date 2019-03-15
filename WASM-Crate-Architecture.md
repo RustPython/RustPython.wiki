@@ -52,6 +52,18 @@ that there is a VM for that id (in case the VM had been deleted since the JS
 caller got the VM), gets that VM, manipulates its scope or its `VirtualMachine`,
 and returns. Fairly simple.
 
+## Converting from JS to Python
+
+This functionality is in the fn `convert::js_to_py`, in `wasm/lib/convert.rs`.
+
+Strings, numbers, arrays, `null`, `undefined`, and TypedArrays can all be mapped
+one-to-one to Python types. Functions are garbage collected, so all that's
+necessary is to convert each of the arguments to the Python function that's
+being called, and make the kwargs the `this` argument. Objects are sort of
+tricky, because in JS they can be used as maps, classes, "modules",or what have
+you, so just converting it to a Python dict as we are right now probably isn't
+the easiest way to use objects from Python
+
 ---
 
 [1]: It's actually a thread_local variable, so that the borrow checker doesn't
