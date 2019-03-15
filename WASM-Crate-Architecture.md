@@ -64,6 +64,50 @@ tricky, because in JS they can be used as maps, classes, "modules",or what have
 you, so just converting it to a Python dict as we are right now probably isn't
 the easiest way to use objects from Python
 
+## Converting from Python to JS
+
+This functionality is in the fn `convert::py_to_js`, in `wasm/lib/convert.rs`.
+
+This is mostly the same as JS to Python for dicts, numbers, bytes, etc. The one
+spot this is more tricky is for functions. I'd recommend reading the
+[wasm-bindgen documentation for passing closures to JS](https://rustwasm.github.io/docs/wasm-bindgen/reference/passing-rust-closures-to-js.html#heap-allocated-closures)
+before continuing with this section, to give you a background on the pitfalls
+with this. Essentially, we have to create a `wasm_bindgen::closure::Closure`
+that contains inside a reference to the `PyObjectRef` for the function and a
+reference to a VM in order to execute that function. The first part is pretty
+easy, and we use the `held_rcs` field in StoredVirtualMachine from before while
+keeping a Weak reference in order to ensure that the reference to the function
+object is only held until the VM it belongs to is deallocated. However, having
+access to a VM is trickier, as the StoredVirtualMachine is stored inside a
+RefCell, so we have to be conscious about not calling `borrow_mut()` while it's
+already borrowed, in case of this situation:
+
+    > we call a Python function "pyfn1" from JS
+    > a JS function "jsfn1" is passed as an argument
+    > in calling the "pyfn1", we borrow_mut() the VM RefCell
+    > the "pyfn1" calls the "jsfn1" it got as an argument
+    > "jsfn1" calls another Python function "pyfn2"
+    > the wasm_bindgen Closure for "pyfn2" tries to borrow_mut() the VM again
+    > it's already been borrowed in calling "pyfn1"
+    > panic: BorrowMutError
+    > tfw
+
+Jokes aside, essentially it's possible to pass execution back to JS and call a
+separate Python function while the `RefCell<VM>` is mutably borrowed. To rectify
+this, we define ANOTHER static[1] HashMap:
+
+```rust
+static ACTIVE_VMS: RefCell<HashMap<String, *mut VirtualMachine>>
+```
+
+This time, the value is a raw pointer to a VirtualMachine. So, in the `Closure`
+for a Python function, we check if the id for our VM is already stored in
+`ACTIVE_VMS`. If it isn't, we `borrow_mut()` the RefCell and go on our merry
+way, because we know that it hasn't been mutably borrowed. After we're done, we
+remove it from `ACTIVE_VMS`. If the VM _is_ in `ACTIVE_VMS` when we check, we
+use unsafe code to dereference it because we know that it's been along the path
+of execution from a Python function -> JS function -> other Python function.
+
 ---
 
 [1]: It's actually a thread_local variable, so that the borrow checker doesn't
