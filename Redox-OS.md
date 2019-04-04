@@ -1,3 +1,5 @@
+[Redox](https://redox-os.org) is an operating system written entirely in Rust. It allows running userspace Rust programs inside of it without needing to know details of its internals, and this guide will take you through adding RustPython to a Redox build.
+
 ## Setting up
 
 ### If you don't have a Redox checkout
