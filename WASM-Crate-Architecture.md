@@ -23,7 +23,7 @@ But where is the VM? All that `WASMVirtualMachine` stores is an id string. Well,
 what id corresponds to a key in a static[1] `HashMap` `STORED_VMS`.
 
 ```rust
-static STORED_VMS: RefCell<HashMap<String, Rc<RefCell<StoredVirtualMachine>>>>
+static STORED_VMS: RefCell<HashMap<String, Rc<StoredVirtualMachine>>>
 ```
 
 Yeah, four closing braces at the end, yikes. You may notice that the innermost
@@ -33,8 +33,8 @@ value type isn't a `rustpython_vm::VirtualMachine`, it's a
 ```rust
 struct StoredVirtualMachine {
     pub vm: VirtualMachine,
-    pub scope: Scope,
-    held_rcs: Vec<Rc<dyn HeldRcInner>>,
+    pub scope: RefCell<Scope>,
+    held_objects: RefCell<Vec<PyObjectRef>>,
 }
 ```
 
@@ -47,10 +47,10 @@ we wanted to, we could store a Vec or HashMap of scopes, and allow JS users to
 choose which scope they want to execute in for a given `exec()`, but this is
 fine for now.
 
-So, when we call one of the WASMVM (very catchy) methods from JS, it makes sure
-that there is a VM for that id (in case the VM had been deleted since the JS
-caller got the VM), gets that VM, manipulates its scope or its `VirtualMachine`,
-and returns. Fairly simple.
+So, when we call one of the WASMVM methods from JS, it makes sure that there
+is a VM for that id (in case the VM had been deleted since the JS caller got
+the VM), gets that VM, manipulates its scope or its `VirtualMachine`, and
+returns.
 
 ## Converting from JS to Python
 
@@ -77,36 +77,10 @@ that contains inside a reference to the `PyObjectRef` for the function and a
 reference to a VM in order to execute that function. The first part is pretty
 easy, and we use the `held_rcs` field in StoredVirtualMachine from before while
 keeping a Weak reference in order to ensure that the reference to the function
-object is only held until the VM it belongs to is deallocated. However, having
-access to a VM is trickier, as the StoredVirtualMachine is stored inside a
-RefCell, so we have to be conscious about not calling `borrow_mut()` while it's
-already borrowed, in case of this situation:
-
-    > we call a Python function "pyfn1" from JS
-    > a JS function "jsfn1" is passed as an argument
-    > in calling the "pyfn1", we borrow_mut() the VM RefCell
-    > the "pyfn1" calls the "jsfn1" it got as an argument
-    > "jsfn1" calls another Python function "pyfn2"
-    > the wasm_bindgen Closure for "pyfn2" tries to borrow_mut() the VM again
-    > it's already been borrowed in calling "pyfn1"
-    > panic: BorrowMutError
-    > tfw
-
-Jokes aside, essentially it's possible to pass execution back to JS and call a
-separate Python function while the `RefCell<VM>` is mutably borrowed. To rectify
-this, we define ANOTHER static[1] HashMap:
-
-```rust
-static ACTIVE_VMS: RefCell<HashMap<String, *mut VirtualMachine>>
-```
-
-This time, the value is a raw pointer to a VirtualMachine. So, in the `Closure`
-for a Python function, we check if the id for our VM is already stored in
-`ACTIVE_VMS`. If it isn't, we `borrow_mut()` the RefCell and go on our merry
-way, because we know that it hasn't been mutably borrowed. After we're done, we
-remove it from `ACTIVE_VMS`. If the VM _is_ in `ACTIVE_VMS` when we check, we
-use unsafe code to dereference it because we know that it's been along the path
-of execution from a Python function -> JS function -> other Python function.
+object is only held until the VM it belongs to is deallocated. We also keep a
+`Weak` reference to the `StoredVirtualMachine`, so that if the VM is deleted
+from JS while the closure is active, and then it's called, there's no catastrophic
+failure: we just throw an error and we're done.
 
 ---
 
