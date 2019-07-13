@@ -1,31 +1,27 @@
-[Redox](https://redox-os.org) is an operating system written entirely in Rust. It allows running userspace Rust programs inside of it without needing to know details of its internals, and this guide will take you through adding RustPython to a Redox build.
+[Redox](https://redox-os.org) is an operating system written entirely in Rust.
+It allows running userspace Rust programs inside of it without needing to know
+details of its internals, and this guide will take you through adding RustPython
+to a Redox build.
 
 ## Setting up
 
-### If you don't have a Redox checkout
-
-Run these commands in a shell:
+If you have already built Redox before, you can skip this. Otherwise, just
+follow
+[these instructions](https://doc.redox-os.org/book/getting_started/preparing_the_build.html)
+from Redox's book. Essentially, you just run these commands:
 
 ```
-git clone --recursive https://github.com/RustPython/redox.git
-cd redox
-./bootstrap.sh -d
-make all
+curl -sf https://gitlab.redox-os.org/redox-os/redox/raw/master/bootstrap.sh \
+  -o bootstrap.sh && \
+  bash -e bootstrap.sh && \
+  cd redox/
 ```
 
-If something goes wrong, look through the ["Preparing the build"](https://doc.redox-os.org/book/getting_started/preparing_the_build.html#manual-setup) section of the Redox tutorial, specifically installing nightly Rust and `xargo`.
+If that doesn't work, look in the book for troubleshooting.
 
-### If you already have a Redox checkout
+## Installing RustPython
 
-Simply add this recipe in `cookbook/recipes/rustpython/recipe.sh`:
-
-```sh
-GIT=https://github.com/RustPython/RustPython.git
-BRANCH=redox
-```
-
-and then add `rustpython = {}` to your `filesystem.toml` and rerun `make all`.
-
-## Running
-
-Just run `make qemu`, and Redox should boot up. Open up a terminal, type `rustpython`, and there you are!
+Run the script `redox/install.sh`, either providing the `redox` directory as the
+first argument, or from the redox directory itself. Then, just run `make qemu`,
+and after a long time, Redox should build and boot. Open up a terminal, type
+`rustpython`, and you're running RustPython inside of Redox.
