@@ -1,2 +1,3 @@
-### Why is everything to tightly coupled to the VirtualMachine?
-(It seems strange that it is necessary to hold a reference to the VM when I am adding a variable into a `Scope`)
+### Why do we need to hold a reference to the VirtualMachine when adding a variable to a `Scope`?
+
+### Why do we have `Interpreter::enter` and why can't the VirtualMachine be used directly?
