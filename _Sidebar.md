@@ -4,3 +4,5 @@
 * [Redox OS](Redox-OS)
 * [uftrace](uftrace)
 * [Frequently asked questions](Frequently-asked-questions)
+* Tips
+    * [Debugger with VSCode](Debugger-with-VSCode)
