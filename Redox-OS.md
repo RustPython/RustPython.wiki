@@ -7,7 +7,7 @@ to a Redox build.
 
 If you have already built Redox before, you can skip this. Otherwise, just
 follow
-[these instructions](https://doc.redox-os.org/book/getting_started/preparing_the_build.html)
+[these instructions](https://doc.redox-os.org/book/ch02-04-preparing-the-build.html)
 from Redox's book. Essentially, you just run these commands:
 
 ```
