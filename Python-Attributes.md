@@ -104,6 +104,21 @@ This article already covered `pymethod` with `pyfunction`.
 
 ### pyproperty
 
+`#[pyproperty]` adds property-like attribute called `getset` in CPython. Getters looks like almost argument-less function and actually work like that. To see setters example, search for `#[pyproperty(setter)]`.
+
 ### pyslot
+
+slots provide fast path for a few frequently-accessed type attributes. `#[pyslot]` connects the annotated function to each slot. The function name must be same as slot name or `tp_` prefixed slot name.
+
+In RustPython, most of them are conventionally implemented through a trait.
+
+- Hashable: `__hash__`
+- Callable: `__call__`
+- Comparable: `__eq__`, `__ne__`, `__ge__`, `__ge__`, `__le__`, `__lt__`
+- Buffer: `tp_as_buffer`
+
+...
+
+Note: For now, non-zero-sized payload(`#[pyclass]`) without `tp_new` slot will make payload error after creating the instance.
 
 ## pymodule
