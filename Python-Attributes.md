@@ -79,6 +79,25 @@ This pattern is just same as `self` for `PyRef<T>`. So nothing special. Just a d
 
 `DirEntry` type in `vm/src/stdlib/os.rs` is a nice and compact example of small class.
 
+```rust
+    #[pyclass(name)]
+    #[derive(Debug)]
+    struct DirEntry {
+        entry: fs::DirEntry,
+    }
+
+    impl PyValue for DirEntry {
+        fn class(_vm: &VirtualMachine) -> &PyTypeRef {
+            Self::static_type()
+        }
+    }
+
+    #[pyimpl]
+    impl DirEntry {
+        ...
+    }
+```
+
 ### `#[pyclass]` and data type
 
 The data type is rust-side payload for the type. For simple usage, check for `PyInt` and `PyStr`. There are even empty types like `PyNone`. For complex types, `PyDict` will be interesting.
