@@ -71,11 +71,10 @@ This pattern is just same as `self` for `PyRef<T>`. So nothing special. Just a d
 
 ## pyclass, pyimpl
 
-`pyclass`-`pyimpl` pair is used to create a python type in Rust side. For now, they are essentially consists of 3 parts.
+`pyclass`-`pyimpl` pair is used to create a python type in Rust side. For now, they are essentially consists of 2 steps:
 
 1. A data type with `#[pyclass]` attribute.
-1. impl `PyValue` trait for the data type.
-1. `pyimpl` gathering various stuff related with python attributes.
+2. `pyimpl` gathering various stuff related with python attributes.
 
 `DirEntry` type in `vm/src/stdlib/os.rs` is a nice and compact example of small class.
 
@@ -84,12 +83,6 @@ This pattern is just same as `self` for `PyRef<T>`. So nothing special. Just a d
     #[derive(Debug)]
     struct DirEntry {
         entry: fs::DirEntry,
-    }
-
-    impl PyValue for DirEntry {
-        fn class(_vm: &VirtualMachine) -> &PyTypeRef {
-            Self::static_type()
-        }
     }
 
     #[pyimpl]
@@ -107,9 +100,6 @@ The data type is rust-side payload for the type. For simple usage, check for `Py
 - name: The class name.
 - base: A rust type name of base class for inheritance. Mostly empty. See `PyBool` for an example.
 - metaclass: A rust type name of metaclass when required. Mostly empty.
-
-### `impl PyValue` for type
-This trait helps RustPython to recognize the type as a python type and provides features to turn into `PyRef` types. Typically, `#[pyclass]` derived types implements `StaticType` which provides `StaticType::static_class()` static method. So connecting them to `PyValue::class()` is everything.
 
 ### `#[pyimpl]` and python attributes
 This part is the most interesting part. Basically `#[pyimpl]` collects python attributes. A class can contains `#[pymethod]`, `#[pyclassmethod]`, `#[pyproperty]` and `#[pyslot]`. These attributes will be covered in next sections.
