@@ -4,7 +4,7 @@ With LLDB plugin, we can use [VSCode](https://code.visualstudio.com/) debugger G
 
 ![image](https://user-images.githubusercontent.com/69878/129373759-0fb9360f-4701-4f16-b6ef-ecf72ce99ec3.png)
 
-RustPython project repository includes pre-defined debugger settings. In this guideline, we mostly will use the first one. By default, it will run an interpreter with interaction mode. This is useful when we want to test a small snippet.
+RustPython project repository includes pre-defined debugger settings. In this guideline, we mostly will use the first one. By default, it will run an interpreter with interaction mode. This is useful when we want to test a small snippet; or when interpreter even doesn't start.
 
 ![image](https://user-images.githubusercontent.com/69878/129374102-349e3937-9299-43ee-9ac0-003f7910d8f3.png)
 
