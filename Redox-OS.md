@@ -22,6 +22,6 @@ If that doesn't work, look in the book for troubleshooting.
 ## Installing RustPython
 
 Run the script `redox/install.sh`, either providing the `redox` directory as the
-first argument, or from the redox directory itself. Then, just run `make qemu`,
+first argument or from the redox directory itself. Then, just run `make qemu`,
 and after a long time, Redox should build and boot. Open up a terminal, type
 `rustpython`, and you're running RustPython inside of Redox.
