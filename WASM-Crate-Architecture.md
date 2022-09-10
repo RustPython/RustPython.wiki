@@ -1,7 +1,7 @@
 ## WASMVirtualMachine
 
 The core of the `rustpython_wasm` crate is the `WASMVirtualMachine` class. All
-it contains is a single `id` field:
+it contains a single `id` field:
 
 ```rust
 struct WASMVirtualMachine {
@@ -10,7 +10,7 @@ struct WASMVirtualMachine {
 ```
 
 It has a few methods, most notably `eval()`, `exec()`, and `execSingle()`, which
-each take a source string and correspond to the different compilation modes
+each takes a source string and corresponds to the different compilation modes
 `Eval`, `Exec`, and `Single`. There's also `setStdout()`, which takes a JS
 function or the string `"console"` and sets the `print()` function in the Python
 builtin module to either call that function or print using `console.log()`.
