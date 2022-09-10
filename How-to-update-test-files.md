@@ -62,13 +62,13 @@ Commit it
 $ git commit -m "Update test_math.py from CPython v3.10.0"
 ```
 
-And reset to revive our origina edits.
+And reset to revive our original edits.
 
 ```sh
-$ git reset --hard 
+$ git reset --hard
 ```
 
-Now test file is updated, but we don't know it passes test yet - because there are newly added tests now.
+Now test file is updated, but we don't know if it passes the test yet - because there are newly added tests now.
 
 Run test again
 ```sh
@@ -79,4 +79,4 @@ If there are failing tests, follow the policy from [How to contribute by CPython
 
 ## Done!
 
-Please create a Pull Request with this changes. Thank you!
+Please create a Pull Request with these changes. Thank you!
