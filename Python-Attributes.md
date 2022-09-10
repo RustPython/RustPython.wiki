@@ -16,7 +16,7 @@ The common form looks like this:
 
 The `vm` paramter is just suffix. We add it as the last parameter unless we don't use `vm` at all - very rare case. It takes an object `obj` as `PyObjectRef`, which is a general python object. It returns `PyResult<String>`, which will turn into `PyResult<PyObjectRef>` the same representation of `PyResult`.
 
-Every return value must be convertable to `PyResult`. This is defined as `IntoPyResult` trait. So any return value of them must implement `IntoPyResult`. It will be `PyResult<PyObjectRef>`, `PyObjectRef` and any `PyResult<T>` when T implements `IntoPyObject`. Practically we can list them like:
+Every return value must be convertible to `PyResult`. This is defined as `IntoPyResult` trait. So any return value of them must implement `IntoPyResult`. It will be `PyResult<PyObjectRef>`, `PyObjectRef` and any `PyResult<T>` when T implements `IntoPyObject`. Practically we can list them like:
 - Any `T` when `PyResult<T>` is possible
 - `PyObjectRef`
 - `PyResult<()>` and `()` as `None`
@@ -26,7 +26,7 @@ Every return value must be convertable to `PyResult`. This is defined as `IntoPy
 - `String` for `PyStr`
 - And more types implementing `IntoPyObject`.
 
-Just like the return type, parameters are also described in simiar way.
+Just like the return type, parameters are also described in similar way.
 
 ```rust
 fn math_comb(n: PyIntRef, k: PyIntRef, vm: &VirtualMachine) -> PyResult<BigInt> {
@@ -34,7 +34,7 @@ fn math_comb(n: PyIntRef, k: PyIntRef, vm: &VirtualMachine) -> PyResult<BigInt> 
 }
 ```
 
-For this function, `n` and `k` are defined as `PyIntRef`. This conversion is supported by `TryFromObject` trait. When any parameter type is `T: TryFromObject` instead of `PyObjectRef`, it will call the conversion function and return `TypeError` during the conversion. Practically, they are `PyRef<T: PyValue>` and a few more types like numbers and string.
+For this function, `n` and `k` are defined as `PyIntRef`. This conversion is supported by `TryFromObject` trait. When any parameter type is `T: TryFromObject` instead of `PyObjectRef`, it will call the conversion function and return `TypeError` during the conversion. Practically, they are `PyRef<T: PyValue>` and a few more types like numbers and strings.
 
 Note that all those conversions are done by runtime, which are identical as manual conversions when we call the conversion function manually from `PyObjectRef`.
 
@@ -54,7 +54,7 @@ impl PyStr {
 }
 ```
 
-These paramters are mostly treated just same as other parameter, especially when `Self` is `PyRef<T>`. `&self` for `T` is sometimes a bit different. The actual object for `self` is always `PyRef<Self>`, but the features are limited when it is represented as just `&Self`. Then there will be a special pattern like `zelf: PyRef<Self>`.
+These parameters are mostly treated just same as other parameter, especially when `Self` is `PyRef<T>`. `&self` for `T` is sometimes a bit different. The actual object for `self` is always `PyRef<Self>`, but the features are limited when it is represented as just `&Self`. Then there will be a special pattern like `zelf: PyRef<Self>`.
 
 ```rust
 ...
@@ -71,7 +71,7 @@ This pattern is just same as `self` for `PyRef<T>`. So nothing special. Just a d
 
 ## pyclass, pyimpl
 
-`pyclass`-`pyimpl` pair is used to create a python type in Rust side. For now, they are essentially consists of 2 steps:
+`pyclass`-`pyimpl` pair is used to create a python type in Rust side. For now, they essentially consists of 2 steps:
 
 1. A data type with `#[pyclass]` attribute.
 2. `pyimpl` gathering various stuff related with python attributes.
