@@ -11,7 +11,7 @@ We prefer to use version-tagged CPython source code than untagged one.
 
 In the CPython repository,
 ```sh
-$ git checkout v3.10.0
+$ git checkout v3.11.2
 ```
 
 ## Copy CPython source code to RustPython
