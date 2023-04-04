@@ -1,5 +1,5 @@
-If you are looking for a way how to create a new test file, see another post
-[How to contribute by CPython unittest](https://rustpython.github.io/blog/2020/04/04/how-to-contribute-by-cpython-unittest.html)
+If you are looking for a way how to create a new test file, see
+[How to contribute to RustPython using CPython's unit tests](https://rustpython.github.io/blog/2020/04/04/how-to-contribute-by-cpython-unittest.html)
 
 Because we have many `# TODO: RUSTPYTHON` marks in the test code, update is not trivial but still very simple with a few tricks.
 
