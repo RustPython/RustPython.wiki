@@ -102,7 +102,7 @@ The data type is rust-side payload for the type. For simple usage, check for `Py
 - metaclass: A rust type name of metaclass when required. Mostly empty.
 
 ### `#[pyimpl]` and python attributes
-This part is the most interesting part. Basically `#[pyimpl]` collects python attributes. A class can contains `#[pymethod]`, `#[pyclassmethod]`, `#[pyproperty]` and `#[pyslot]`. These attributes will be covered in next sections.
+This part is the most interesting part. Basically `#[pyimpl]` collects python attributes. A class can contains `#[pymethod]`, `#[pyclassmethod]`, `#[pygetset]` and `#[pyslot]`. These attributes will be covered in next sections.
 
 One of important feature of `#[pyimpl]` is filling slots of `PyType`. Typically - but not necessarily - a group of slots are defiend as a trait in RustPython. `with(...)` will collect python attributes from the traits. Additionally `flags` set the type flags. See `PyStr` and `Hashable` for the slot traits. See also `PyFunction` and `HAS_DICT` for flags.
 
@@ -110,25 +110,6 @@ One of important feature of `#[pyimpl]` is filling slots of `PyType`. Typically 
 ### pymethod, pyclassmethod
 
 This article already covered `pymethod` with `pyfunction`. 
-
-### pyproperty
-
-`#[pyproperty]` adds property-like attribute called `getset` in CPython. Getters looks like almost argument-less function and actually work like that. To see setters example, search for `#[pyproperty(setter)]`.
-
-### pyslot
-
-slots provide fast path for a few frequently-accessed type attributes. `#[pyslot]` connects the annotated function to each slot. The function name must be same as slot name or `tp_` prefixed slot name.
-
-In RustPython, most of them are conventionally implemented through a trait.
-
-- Hashable: `__hash__`
-- Callable: `__call__`
-- Comparable: `__eq__`, `__ne__`, `__ge__`, `__ge__`, `__le__`, `__lt__`
-- Buffer: `tp_as_buffer`
-
-...
-
-Note: For now, non-zero-sized payload(`#[pyclass]`) without `tp_new` slot will make payload error after creating the instance.
 
 ### pygetset
 
@@ -156,5 +137,20 @@ fn set_name(&self, name: PyStrRef) {
     self.inner.set_name(name)
 }
 ```
+
+### pyslot
+
+slots provide fast path for a few frequently-accessed type attributes. `#[pyslot]` connects the annotated function to each slot. The function name must be same as slot name or `tp_` prefixed slot name.
+
+In RustPython, most of them are conventionally implemented through a trait.
+
+- Hashable: `__hash__`
+- Callable: `__call__`
+- Comparable: `__eq__`, `__ne__`, `__ge__`, `__ge__`, `__le__`, `__lt__`
+- Buffer: `tp_as_buffer`
+
+...
+
+Note: For now, non-zero-sized payload(`#[pyclass]`) without `tp_new` slot will make payload error after creating the instance.
 
 ## pymodule
