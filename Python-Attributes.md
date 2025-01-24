@@ -130,4 +130,31 @@ In RustPython, most of them are conventionally implemented through a trait.
 
 Note: For now, non-zero-sized payload(`#[pyclass]`) without `tp_new` slot will make payload error after creating the instance.
 
+### pygetset
+
+Sometimes it is required to expose attributes of a class `#[pygetset]` allows this to happen
+
+```rust
+#[pygetset]
+fn co_posonlyargcount(&self) -> usize {
+    self.code.posonlyarg_count as usize
+}
+```
+
+If it is desirable to make the variable editable, consider returning and `AtomicCell`, `RwLock`, or `Mutex`.
+
+If this is not feasible, or if it is desired to run some checks when writing to the attribute, using `#[pygetset(magic)]` coupled with `#[pygetset(magic, setter)]` allows for separate get and set functions.
+
+```rust
+#[pygetset(magic)]
+fn name(&self) -> PyStrRef {
+    self.inner.name()
+}
+
+#[pygetset(magic, setter)]
+fn set_name(&self, name: PyStrRef) {
+    self.inner.set_name(name)
+}
+```
+
 ## pymodule
