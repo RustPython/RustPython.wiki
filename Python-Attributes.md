@@ -41,7 +41,7 @@ Note that all those conversions are done by runtime, which are identical as manu
 `#[pyfunction]` is used to create a free function. `#[pymethod]` is used to create a method which can be bound. So here can be usually another prefix parameter `self` for `PyRef<T: PyValue>` and `&self` for `T: PyValue`.
 
 ```rust
-#[pyimpl(...)]
+#[pyclass(...)]
 impl PyStr {
     ...
 
@@ -69,12 +69,12 @@ These parameters are mostly treated just same as other parameter, especially whe
 
 This pattern is just same as `self` for `PyRef<T>`. So nothing special. Just a different notation.
 
-## pyclass, pyimpl
+## pyclass
 
-`pyclass`-`pyimpl` pair is used to create a python type in Rust side. For now, they essentially consists of 2 steps:
+`pyclass' when applied to a `struct` and its' associated `impl` is used to create a python type in Rust side. For now, they essentially consists of 2 steps:
 
 1. A data type with `#[pyclass]` attribute.
-2. `pyimpl` gathering various stuff related with python attributes.
+2. `pyclass` on an `impl` block gathering various stuff related to python attributes.
 
 `DirEntry` type in `vm/src/stdlib/os.rs` is a nice and compact example of small class.
 
@@ -85,13 +85,13 @@ This pattern is just same as `self` for `PyRef<T>`. So nothing special. Just a d
         entry: fs::DirEntry,
     }
 
-    #[pyimpl]
+    #[pyclass]
     impl DirEntry {
         ...
     }
 ```
 
-### `#[pyclass]` and data type
+### `#[pyclass]` on `struct` and data type
 
 The data type is rust-side payload for the type. For simple usage, check for `PyInt` and `PyStr`. There are even empty types like `PyNone`. For complex types, `PyDict` will be interesting.
 `pyclass` macro helps to implement a few traits with given attrs.
@@ -101,10 +101,10 @@ The data type is rust-side payload for the type. For simple usage, check for `Py
 - base: A rust type name of base class for inheritance. Mostly empty. See `PyBool` for an example.
 - metaclass: A rust type name of metaclass when required. Mostly empty.
 
-### `#[pyimpl]` and python attributes
-This part is the most interesting part. Basically `#[pyimpl]` collects python attributes. A class can contains `#[pymethod]`, `#[pyclassmethod]`, `#[pygetset]` and `#[pyslot]`. These attributes will be covered in next sections.
+### `#[pyclass]` on `impl` and python attributes
+This part is the most interesting part. Basically `#[pyclass]` collects python attributes. A class can contains `#[pymethod]`, `#[pyclassmethod]`, `#[pygetset]` and `#[pyslot]`. These attributes will be covered in next sections.
 
-One of important feature of `#[pyimpl]` is filling slots of `PyType`. Typically - but not necessarily - a group of slots are defiend as a trait in RustPython. `with(...)` will collect python attributes from the traits. Additionally `flags` set the type flags. See `PyStr` and `Hashable` for the slot traits. See also `PyFunction` and `HAS_DICT` for flags.
+One of important feature of `#[pyclass]` is filling slots of `PyType`. Typically - but not necessarily - a group of slots are defiend as a trait in RustPython. `with(...)` will collect python attributes from the traits. Additionally `flags` set the type flags. See `PyStr` and `Hashable` for the slot traits. See also `PyFunction` and `HAS_DICT` for flags.
 
 
 ### pymethod, pyclassmethod
