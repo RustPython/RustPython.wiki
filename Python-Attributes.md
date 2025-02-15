@@ -71,7 +71,7 @@ This pattern is just same as `self` for `PyRef<T>`. So nothing special. Just a d
 
 ## pyclass
 
-`pyclass' when applied to a `struct` and its' associated `impl` is used to create a python type in Rust side. For now, they essentially consists of 2 steps:
+`pyclass` when applied to a `struct` and its' associated `impl` is used to create a python type in Rust side. For now, they essentially consists of 2 steps:
 
 1. A data type with `#[pyclass]` attribute.
 2. `pyclass` on an `impl` block gathering various stuff related to python attributes.
