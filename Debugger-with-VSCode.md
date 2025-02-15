@@ -36,6 +36,6 @@ cargo run -- -m test test_json -v
 ![image](https://user-images.githubusercontent.com/69878/129377619-76c5a564-9602-4083-9cda-1660f2e21b68.png)
 
 ## IMPORTANT TIP
-Don't forget to set break point. Sometimes panic is not very useful. If you are new to debugger, please search for "VSCode breakpoint" for details.
+Don't forget to set break point. Sometimes panic is not very useful. If you are new to debuggers, please search for "VSCode breakpoint" for details.
 If you are already familiar with debuggers, click left side of line numbers to set breakpoints.
 Simple tip: Simply, click line 
