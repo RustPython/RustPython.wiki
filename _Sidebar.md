@@ -7,4 +7,4 @@
 * [Frequently asked questions](Frequently-asked-questions)
 * Tips
     * [Debugger with VSCode](Debugger-with-VSCode)
-    * [Creating Objects with Attributes](Python-Attributes)
+    * [Creating Python Classes from Rust](Python-Attributes)
