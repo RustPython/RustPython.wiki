@@ -124,15 +124,15 @@ fn co_posonlyargcount(&self) -> usize {
 
 If it is desirable to make the variable editable, consider returning and `AtomicCell`, `RwLock`, or `Mutex`.
 
-If this is not feasible, or if it is desired to run some checks when writing to the attribute, using `#[pygetset(magic)]` coupled with `#[pygetset(magic, setter)]` allows for separate get and set functions.
+If this is not feasible, or if it is desired to run some checks when writing to the attribute, using `#[pygetset]` coupled with `#[pygetset(setter)]` allows for separate get and set functions.
 
 ```rust
-#[pygetset(magic)]
+#[pygetset]
 fn name(&self) -> PyStrRef {
     self.inner.name()
 }
 
-#[pygetset(magic, setter)]
+#[pygetset(setter)]
 fn set_name(&self, name: PyStrRef) {
     self.inner.set_name(name)
 }
