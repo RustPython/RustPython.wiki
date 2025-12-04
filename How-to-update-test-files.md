@@ -1,78 +1,65 @@
 If you are looking for how to create a new test file, see
 [How to contribute to RustPython using CPython's unit tests](https://rustpython.github.io/blog/2020/04/04/how-to-contribute-by-cpython-unittest.html)
 
-Because we have many `# TODO: RUSTPYTHON` marks in the test code, updating is not trivial but still straightforward with a few tricks.
+> [!NOTE]
+> Unless stated otherwise, all commands needs to run from the RustPython directory.
 
-I am going to reproduce [#3448](https://github.com/RustPython/RustPython/pull/3448) again to show the process.
+## Checkout CPython source code (initial setup)
 
-## Checkout CPython source code
+This guide assumes that you have a copy of CPython on your machine, and for the rest of the guide we are going to assume that our CPython clone is at `~/cpython/`.
 
-We prefer to use version-tagged CPython source code than untagged one.
-
-In the CPython repository,
+If you don't have a copy of CPython you can get one by running:
 ```sh
-$ git checkout v3.11.2
+git clone https://github.com/python/cpython.git ~/cpython
 ```
 
-## Copy CPython source code to RustPython
+> [!NOTE]
+> We prefer to use a tagged version for the library updates, to do so run the following:
+> ```sh
+> cd ~/cpython
+> git checkout v3.13.9
+> ```
 
-```sh
-$ cp ../cpython/Lib/test/test_math.py Lib/test/test_math.py
+## Updating the library
+
+Is as simple as:
+```shell
+cp -a ~/cpython/Lib/base64.py Lib/
 ```
 
-## Partial update
+> [!IMPORTANT]
+> While we try to avoid it as much as possible, we have some libraries that were patched by us.
+> Run:
+> ```sh
+> git diff
+> ```
+> 
+> Search for `RUSTPYTHON`, and reapply the patches manually (if there are any)
 
-![image](https://user-images.githubusercontent.com/69878/143731641-8a2962d5-fa96-4e74-b9fc-75e377f90318.png)
+## Updating the tests
 
-This is the current state. Because we replaced the whole file with a new CPython one, we have the updated parts of the file but we've also lost our original edits.
+Because we have many `# TODO: RUSTPYTHON` marks in the test code, we have written [our own tool](https://github.com/RustPython/RustPython/blob/main/scripts/lib_updater.py) to update test files.
 
-Don't worry. Just run `git add -p`.
+The tool aims to automate the processes of transferring test marks (`# TODO: RUSTPYTHON`) from our current version of the test, to the upstream version from CPython.
 
-Type `y` to accept any updates from CPython
-
-<img width="436" alt="image" src="https://user-images.githubusercontent.com/69878/143731698-f68383bc-ce32-4d3e-9a5c-f84195f9f6d8.png">
-
-We have 31 parts for this file. Keep going until you hit the original RustPython-specific edits.
-
-<img width="528" alt="image" src="https://user-images.githubusercontent.com/69878/143731724-90a84a22-1c03-463d-8793-f2bdc061b563.png">
-
-Here, we're finally on one of the original edits. Press `s` to split it.
-
-<img width="567" alt="image" src="https://user-images.githubusercontent.com/69878/143731746-a317cc66-fb44-4bc5-8ecb-eb58ff1cf49f.png">
-
-And `n` to reject our original edit to be lost.
-
-<img width="481" alt="image" src="https://user-images.githubusercontent.com/69878/143731766-efd29aab-c208-4b4d-9391-c6f899e9dbf4.png">
-
-And `y` to accept CPython update again.
-
-<img width="551" alt="image" src="https://user-images.githubusercontent.com/69878/143731786-6b918665-126a-47dc-baed-4dd4ea8c2a47.png">
-
-Keep going. Basically, `n` for any lines with `TODO: RUSTPYTHON` and `y` for everything else.
-
-## Commit and reset
-
-Now `git diff` shows only `TODO: RUSTPYTHON` related changes
-
-<img width="446" alt="image" src="https://user-images.githubusercontent.com/69878/143731841-6e036a77-6903-4acc-8977-bb5a2867b19b.png">
-
-Commit it
-
-```sh
-$ git commit -m "Update test_math.py from CPython v3.10.0"
+Simply run:
+```shell
+./scripts/lib_updater.py --from Lib/test/test_os.py --to ~/cpython/Lib/test/test_os.py -o Lib/test/test_os.py
 ```
 
-And reset to restore our original edits.
+The tool will:
+- Read the patches from `Lib/test/test_os.py` (`--from`)
+- Apply those patches to `~/cpython/Lib/test/test_os.py` (`--to`)
+- Write the results to `Lib/test/test_os.py` (`-o`)
 
-```sh
-$ git reset --hard
-```
+> [!IMPORTANT]
+> We might have patched some tests by commenting unsupported syntax, or [changing test behavior because of an implementation detail](https://github.com/RustPython/RustPython/blob/2b90e826ec89a75253fca0fd09927811f555d91c/Lib/test/test_bytes.py#L1582-L1597) that needs to be reapplied manually.
 
 Now the test file is updated, but we don't know if it passes yet - because there are newly added tests now.
 
-Run the tests again
+Run the tests again:
 ```sh
-$ cargo run Lib/test/test_math.py 
+crgo run -- Lib/test/test_math.py 
 ```
 
 If there are failing tests, follow the instructions from [How to contribute to RustPython using CPython's unit tests](https://rustpython.github.io/blog/2020/04/04/how-to-contribute-by-cpython-unittest.html) for the newly failing tests.
