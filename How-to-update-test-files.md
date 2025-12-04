@@ -59,7 +59,7 @@ Now the test file is updated, but we don't know if it passes yet - because there
 
 Run the tests again:
 ```sh
-crgo run -- Lib/test/test_os.py 
+cargo run -- Lib/test/test_os.py 
 ```
 
 If there are failing tests, follow the instructions from [How to contribute to RustPython using CPython's unit tests](https://rustpython.github.io/blog/2020/04/04/how-to-contribute-by-cpython-unittest.html) for the newly failing tests.
