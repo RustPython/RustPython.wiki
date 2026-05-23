@@ -44,13 +44,13 @@ The tool aims to automate the processes of transferring test marks (`# TODO: RUS
 
 Simply run:
 ```shell
-./scripts/lib_updater.py --from Lib/test/test_os.py --to ~/cpython/Lib/test/test_os.py -o Lib/test/test_os.py
+python scripts/update_lib/ migrate ~/cpython/Lib/test/test_os.py
 ```
 
 The tool will:
-- Read the patches from `Lib/test/test_os.py` (`--from`)
-- Apply those patches to `~/cpython/Lib/test/test_os.py` (`--to`)
-- Write the results to `Lib/test/test_os.py` (`-o`)
+- Read the existing patches from `Lib/test/test_os.py`
+- Apply those patches to `~/cpython/Lib/test/test_os.py`
+- Write the updated file to `Lib/test/test_os.py`
 
 > [!IMPORTANT]
 > We might have patched some tests by commenting unsupported syntax, or [changing test behavior because of an implementation detail](https://github.com/RustPython/RustPython/blob/2b90e826ec89a75253fca0fd09927811f555d91c/Lib/test/test_bytes.py#L1582-L1597) that needs to be reapplied manually.
