@@ -9,4 +9,4 @@
     * [Debugger with VSCode](Debugger-with-VSCode)
     * [Creating Python Classes from Rust](Python-Attributes)
 * Designs
-    * [__text_signature__-generation-interfaces](__text_signature__ generation)
+    * [__text_signature__ generation](__text_signature__-generation-interfaces)
